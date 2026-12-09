@@ -20,3 +20,37 @@ services:
       test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"]
       interval: 10s
       retries: 10
+  
+  
+  minio:
+    image: bitnamilegacy/minio:latest
+    container_name: minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin123
+      MINIO_DEFAULT_BUCKETS: lakehouse
+      MINIO_SKIP_CLIENT: "yes"
+      MINIO_BROWSER: "on"
+    command: server /bitnami/minio/data --console-address ":9001"
+    volumes:
+      - minio-data:/bitnami/minio/data
+
+
+  spark:
+    image: apache/spark:3.5.1-python3
+    container_name: spark
+    user: root
+    command: ["sleep", "infinity"]
+    depends_on:
+      - kafka
+      - minio
+    volumes:
+      - ./lakehouse:/opt/lakehouse
+      - ivy-cache:/tmp/ivy
+
+volumes:
+  minio-data:
+  ivy-cache:

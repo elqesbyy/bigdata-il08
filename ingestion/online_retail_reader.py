@@ -47,6 +47,8 @@ def load_interactions():
     for _, row in df.iterrows():
         interaction = {
             "customer_id": str(int(row["Customer ID"])),
+            "invoice_id": str(row["Invoice"]).strip(),
+            "description": str(row["Description"]).strip(),
             "product_id": str(row["StockCode"]).strip(),
             "event_type": "purchase",
             "quantity": int(row["Quantity"]),
